@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Infographic Đại Biểu HĐND Xã Sa Thầy</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- React & ReactDOM CDN -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <!-- Babel for JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap');
+        body { 
+            font-family: 'Inter', sans-serif; 
+            margin: 0;
+            padding: 0;
+        }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fadeIn { animation: fadeIn 0.5s ease-out forwards; }
+        
+        /* Đảm bảo nội dung không bị dính vào mép trên cùng trên một số trình duyệt di động */
+        .safe-top {
+            padding-top: env(safe-area-inset-top, 20px);
+        }
+    </style>
+</head>
+<body class="bg-slate-50">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // --- DỮ LIỆU ĐẠI BIỂU ĐÃ RÀ SOÁT CHUẨN XÁC ---
+        const initialDelegates = [
+            // Đơn vị 1
+            { id: 1, unit: 1, name: "Tạ Thị Diệu", birth: "11/06/1973", ethnic: "Kinh", job: "UV BTV, Chủ tịch Ủy ban Mặt trận Tổ quốc Việt Nam xã Sa Thầy", education: "Đại học Quản trị Kinh doanh" },
+            { id: 2, unit: 1, name: "Võ Thị Kim Dung", birth: "20/10/1974", ethnic: "Kinh", job: "Đảng ủy viên, Phó Chủ tịch Ủy ban nhân dân xã Sa Thầy", education: "Đại học Giáo dục Tiểu học" },
+            { id: 3, unit: 1, name: "A Đinh", birth: "16/06/1975", ethnic: "H'Lăng", job: "UV BTV, Phó Chủ tịch Hội đồng nhân dân xã Sa Thầy", education: "Đại học Khuyến nông và phát triển nông thôn" },
+            { id: 4, unit: 1, name: "Nguyễn Lương Hùng", birth: "01/03/1987", ethnic: "Kinh", job: "Phó Trưởng Công an xã Sa Thầy", education: "Đại học Cảnh sát" },
+            { id: 5, unit: 1, name: "Vũ Mạnh Khải", birth: "16/05/1965", ethnic: "Kinh", job: "Bí thư Chi bộ kiêm Trưởng Ban Công tác Mặt trận thôn 1", education: "Phổ thông 7/10" },
+            
+            // Đơn vị 2
+            { id: 6, unit: 2, name: "Phan Văn Chiểu", birth: "02/02/1978", ethnic: "Kinh", job: "UV BTV, Bí thư Chi bộ, Trưởng ban Xây dựng Đảng Đảng ủy xã, kiêm Giám đốc TT Chính trị xã", education: "Thạc sĩ Quản lý giáo dục" },
+            { id: 7, unit: 2, name: "Đinh Ngọc Phước", birth: "02/03/1975", ethnic: "HRê", job: "Bí thư Đảng bộ, Giám đốc Trung tâm Y tế Sa Thầy", education: "Bác sĩ chuyên khoa 1" },
+            { id: 8, unit: 2, name: "Võ Thị Tuyết", birth: "01/07/1986", ethnic: "Kinh", job: "Phó Bí thư Thường trực Đảng ủy xã Sa Thầy", education: "Cử nhân Kinh tế chính trị" },
+            
+            // Đơn vị 3
+            { id: 9, unit: 3, name: "Y Hân", birth: "29/04/2000", ethnic: "Gia Rai", job: "Bí thư Chi đoàn Thanh niên Làng KĐừ", education: "Cao đẳng Văn thư - Hành chính" },
+            { id: 10, unit: 3, name: "Trịnh Đình Lâm", birth: "23/08/1972", ethnic: "Kinh", job: "Phó Bí thư Đảng ủy, Chủ tịch Ủy ban nhân dân xã Sa Thầy", education: "Đại học Sư phạm Toán" },
+{ id: 11, unit: 3, name: "Trần Minh Quân", birth: "21/7/1984", ethnic: "Kinh", job: "Ủy viên Ban Thường vụ, Chỉ huy trưởng Ban Chỉ huy Quân sự xã Sa Thầy", education: " Đại học Chỉ huy-TMLQ cấp phân đội chuyên ngành bộ binh" },
+            
+            // Đơn vị 4
+            { id: 12, unit: 4, name: "Y Danh", birth: "03/02/1998", ethnic: "Gia Rai", job: "Đảng ủy viên, Phó Chủ tịch Ủy ban MTTQVN xã, Bí thư Đoàn Thanh niên xã", education: "Đại học Kinh tế phát triển" },
+            { id: 13, unit: 4, name: "Trần Thị Lan", birth: "20/08/1985", ethnic: "Kinh", job: "UV BTV, Chủ nhiệm Ủy ban Kiểm tra Đảng ủy xã Sa Thầy", education: "Đại học Kinh tế" },
+            { id: 14, unit: 4, name: "Ngô Thị Kim Liên", birth: "24/09/1980", ethnic: "Kinh", job: "Đảng ủy viên, Phó Trưởng ban Kinh tế - Ngân sách HĐND xã Sa Thầy", education: "Đại học Lâm sinh" },
+	    { id: 15, unit: 5, name: "A Tùng", birth: "15/03/1986", ethnic: "Gia Rai", job: "Bí thư Chi bộ kiêm Trưởng thôn làng Chốt", education: "Phổ thông 12/12" },
+            
+            // Đơn vị 5
+            { id: 16, unit: 5, name: "Lại Thế Đông", birth: "06/07/1982", ethnic: "Kinh", job: "Bí thư Chi bộ kiêm Trưởng thôn Sơn An", education: "Phổ thông 12/12" },
+            { id: 17, unit: 5, name: "Nguyễn Văn Đức (Nguyễn Minh Hoàng)", birth: "29/07/1978", ethnic: "Kinh", job: "Bí thư Chi bộ kiêm Trưởng thôn 4", education: "phổ thông 9/12" },
+            { id: 18, unit: 5, name: "Lê Thị Lý", birth: "04/11/1974", ethnic: "Kinh", job: "Đảng ủy viên, Phó Trưởng ban Văn hóa - Xã hội HĐND xã Sa Thầy", education: "Đại học Quản lý Nhà nước" },
+            { id: 19, unit: 5, name: "Y Sâm", birth: "06/10/1974", ethnic: "Gia Rai", job: "Bí thư Đảng ủy xã, Chủ tịch Hội đồng nhân dân xã Sa Thầy", education: "Cử nhân Hành chính" },
+            
+            // Đơn vị 6
+            { id: 20, unit: 6, name: "Lê Thị Hồng Hạnh", birth: "10/04/1987", ethnic: "Kinh", job: "Phó Bí thư phụ trách Chi bộ, Phó Giám đốc AGRIBANK Chi nhánh Sa Thầy", education: "Thạc sĩ Quản trị kinh doanh" },
+            { id: 21, unit: 6, name: "Huỳnh Thị Thanh Hoa", birth: "06/11/1981", ethnic: "Kinh", job: "Đảng ủy viên, Phó Chủ tịch Ủy ban MTTQVN xã, Chủ tịch Hội Liên hiệp Phụ nữ xã", education: "Đại học Quản lý Nhà nước" },
+            { id: 22, unit: 6, name: "Nguyễn Ngọc Phong", birth: "19/03/1969", ethnic: "Kinh", job: "Bí thư Chi bộ kiêm Trưởng thôn Nhơn Khánh", education: "Phổ thông 7/10" },
+            { id: 23, unit: 6, name: "Nguyễn Trọng Trữ", birth: "20/11/1974", ethnic: "Kinh", job: "Đảng ủy viên, Hiệu trưởng Trường THCS Nguyễn Tất Thành", education: "Đại học Sư phạm Sinh học" },
+        ];
+
+        const App = () => {
+            const [searchTerm, setSearchTerm] = useState('');
+            const [expandedUnit, setExpandedUnit] = useState(null);
+
+            useEffect(() => {
+                lucide.createIcons();
+            }, [searchTerm, expandedUnit]);
+
+            const filteredDelegates = initialDelegates.filter(d => 
+                d.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                d.job.toLowerCase().includes(searchTerm.toLowerCase())
+            );
+
+            const units = [1, 2, 3, 4, 5, 6].map(u => ({
+                id: u,
+                name: `Đơn vị bầu cử số ${u}`,
+                delegates: initialDelegates.filter(d => d.unit === u)
+            }));
+
+            return (
+                <div className="pb-24">
+                    {/* Header - Thêm padding top an toàn */}
+                    <div className="bg-gradient-to-r from-red-700 to-red-600 text-white pt-20 pb-16 px-4 shadow-2xl text-center relative overflow-hidden safe-top">
+                        <div className="absolute top-0 right-0 p-4 opacity-5 pointer-events-none">
+                            <i data-lucide="users" style={{ width: '200px', height: '200px' }}></i>
+                        </div>
+                        <div className="relative z-10 max-w-4xl mx-auto">
+                            <div className="inline-block bg-yellow-400 text-red-900 px-6 py-2 rounded-full text-xs font-black uppercase mb-4 tracking-[0.3em] shadow-lg">
+                                Kết quả bầu cử chính thức
+                            </div>
+                            <h1 className="text-3xl md:text-6xl font-black mb-2 uppercase tracking-tighter drop-shadow-lg leading-tight">
+                                Đại Biểu HĐND Xã Sa Thầy
+                            </h1>
+                            <p className="text-xl md:text-3xl font-bold text-yellow-100 uppercase tracking-widest opacity-90">
+                                Khóa II - Nhiệm kỳ 2026-2031
+                            </p>
+                        </div>
+                    </div>
+
+                    {/* Stats - Thẻ thống kê */}
+                    <div className="max-w-6xl mx-auto -mt-8 px-4 grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6 relative z-20">
+                        <StatCard label="Tổng đại biểu" val="23" color="bg-blue-600" icon="users" />
+                        <StatCard label="Đơn vị bầu cử" val="06" color="bg-emerald-600" icon="map-pin" />
+                        <StatCard label="Ứng cử viên" val="40" color="bg-orange-600" icon="user" />
+                        <StatCard label="Tỷ lệ trúng cử" val="57.5%" color="bg-indigo-600" icon="check-circle" />
+                    </div>
+
+                    {/* Search - Tìm kiếm */}
+                    <div className="max-w-4xl mx-auto mt-12 px-4">
+                        <div className="relative group">
+                            <i data-lucide="search" className="absolute left-6 top-1/2 transform -translate-y-1/2 text-slate-300 group-focus-within:text-red-500 transition-colors"></i>
+                            <input 
+                                type="text" 
+                                placeholder="Tìm kiếm nhanh tên đại biểu hoặc chức vụ..."
+                                className="w-full pl-16 pr-8 py-5 md:py-6 rounded-2xl md:rounded-[2.5rem] border-2 border-slate-100 focus:border-red-400 focus:outline-none shadow-xl transition-all text-slate-800 font-bold text-base md:text-lg"
+                                value={searchTerm}
+                                onChange={(e) => setSearchTerm(e.target.value)}
+                            />
+                        </div>
+                    </div>
+
+                    {/* Main List - Danh sách chính */}
+                    <div className="max-w-4xl mx-auto mt-10 px-4 space-y-8">
+                        {searchTerm ? (
+                            <div className="space-y-6 animate-fadeIn">
+                                <h2 className="text-slate-500 text-sm font-bold uppercase tracking-widest pl-4 border-l-4 border-red-500">Kết quả tìm thấy ({filteredDelegates.length})</h2>
+                                {filteredDelegates.map(delegate => <DelegateCard key={delegate.id} delegate={delegate} />)}
+                            </div>
+                        ) : (
+                            units.map(unit => (
+                                <div key={unit.id} className="bg-white rounded-3xl shadow-lg border border-slate-100 overflow-hidden transition-all hover:shadow-xl">
+                                    <button 
+                                        onClick={() => setExpandedUnit(expandedUnit === unit.id ? null : unit.id)}
+                                        className={`w-full flex items-center justify-between p-6 md:p-10 transition-all ${expandedUnit === unit.id ? 'bg-red-50' : 'bg-white hover:bg-slate-50'}`}
+                                    >
+                                        <div className="flex items-center gap-4 md:gap-6">
+                                            <div className={`w-10 h-10 md:w-14 md:h-14 rounded-xl md:rounded-2xl flex items-center justify-center font-black text-lg md:text-2xl transition-all ${expandedUnit === unit.id ? 'bg-red-600 text-white shadow-lg' : 'bg-slate-100 text-slate-400'}`}>
+                                                {unit.id}
+                                            </div>
+                                            <div className="text-left">
+                                                <h3 className="font-black uppercase tracking-tight text-lg md:text-2xl text-slate-800 leading-tight">{unit.name}</h3>
+                                                <p className="text-[9px] md:text-[10px] font-black text-slate-400 uppercase mt-1 tracking-widest">{unit.delegates.length} Đại biểu trúng cử</p>
+                                            </div>
+                                        </div>
+                                        <i data-lucide={expandedUnit === unit.id ? "chevron-up" : "chevron-down"} className="text-slate-300"></i>
+                                    </button>
+                                    {expandedUnit === unit.id && (
+                                        <div className="p-4 md:p-8 space-y-6 bg-white border-t border-red-50 animate-fadeIn">
+                                            {unit.delegates.map(delegate => <DelegateCard key={delegate.id} delegate={delegate} />)}
+                                        </div>
+                                    )}
+                                </div>
+                            ))
+                        )}
+                    </div>
+                    
+                    <footer className="max-w-4xl mx-auto mt-16 px-4 text-center">
+                        <div className="w-20 h-1 bg-red-200 mx-auto mb-6 rounded-full"></div>
+                        <p className="text-slate-400 text-[10px] md:text-xs font-black uppercase tracking-[0.2em] leading-relaxed">
+                            Nghị quyết số 03/NQ-UBBC ban hành ngày 19 tháng 03 năm 2026<br/>
+                            Ủy ban bầu cử xã Sa Thầy - Tỉnh Quảng Ngãi
+                        </p>
+                    </footer>
+                </div>
+            );
+        };
+
+        const StatCard = ({ label, val, color, icon }) => (
+            <div className="bg-white rounded-2xl md:rounded-3xl shadow-lg p-4 md:p-6 flex items-center space-x-3 md:space-x-4 border border-slate-100 transition-transform hover:-translate-y-1">
+                <div className={`${color} text-white p-2.5 md:p-3.5 rounded-xl md:rounded-2xl shadow-lg`}>
+                    <i data-lucide={icon} className="w-5 h-5 md:w-6 md:h-6"></i>
+                </div>
+                <div>
+                    <p className="text-[8px] md:text-[10px] text-slate-400 font-black uppercase tracking-wider">{label}</p>
+                    <p className="text-lg md:text-2xl font-black text-slate-800 leading-none">{val}</p>
+                </div>
+            </div>
+        );
+
+        const DelegateCard = ({ delegate }) => (
+            <div className="group bg-white border border-slate-100 rounded-2xl md:rounded-[2.5rem] p-6 md:p-8 hover:border-red-300 hover:shadow-2xl transition-all flex flex-col md:flex-row md:items-center gap-6 md:gap-8 relative overflow-hidden">
+                <div className="absolute left-0 top-0 h-full w-1.5 bg-red-600 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                
+                <div className="w-16 h-16 md:w-20 md:h-20 bg-slate-50 rounded-xl md:rounded-[2rem] flex items-center justify-center text-slate-300 shrink-0 border-4 border-white shadow-xl group-hover:bg-red-50 group-hover:text-red-500 transition-colors">
+                    <i data-lucide="user" className="w-8 h-8 md:w-10 md:h-10"></i>
+                </div>
+                
+                <div className="flex-1 space-y-3">
+                    <div className="flex items-center gap-2">
+                        <h4 className="font-black text-slate-900 text-xl md:text-3xl uppercase tracking-tight leading-none group-hover:text-red-700 transition-colors">{delegate.name}</h4>
+                        <i data-lucide="check-circle" className="w-4 h-4 md:w-5 md:h-5 text-emerald-500"></i>
+                    </div>
+                    <div className="flex flex-wrap gap-x-4 md:gap-x-6 gap-y-2 md:gap-y-3 text-[9px] md:text-[10px] font-black uppercase tracking-widest text-slate-400">
+                        <span className="flex items-center gap-2"><i data-lucide="calendar" className="w-3.5 h-3.5"></i> {delegate.birth}</span>
+                        <span className="bg-slate-100 text-slate-600 px-3 md:px-4 py-1 rounded-full italic">Dân tộc: {delegate.ethnic}</span>
+                    </div>
+                </div>
+                
+                <div className="md:w-[45%] pl-4 md:pl-10 border-l-4 border-slate-100 md:border-l-2 flex flex-col justify-center space-y-3">
+                    <div className="flex items-start gap-3">
+                        <i data-lucide="briefcase" className="text-red-600 mt-1 shrink-0 w-4 h-4 md:w-5 md:h-5"></i>
+                        <p className="text-xs md:text-sm font-black text-slate-800 leading-snug uppercase tracking-tight">{delegate.job}</p>
+                    </div>
+                    <div className="flex items-center gap-3">
+                        <i data-lucide="award" className="text-indigo-600 shrink-0 w-4 h-4 md:w-5 md:h-5"></i>
+                        <p className="text-[10px] md:text-xs font-bold text-slate-500 italic">{delegate.education}</p>
+                    </div>
+                </div>
+            </div>
+        );
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
